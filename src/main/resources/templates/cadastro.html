@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar conta')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-secao">
+                <div class="card-header"><i class="bi bi-person-plus"></i> Criar conta</div>
+                <div class="card-body">
+                    <form th:action="@{/cadastro}" th:object="${cadastroForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input type="text" id="nome" class="form-control" th:field="*{nome}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{nome}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" id="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="senha" class="form-label">Senha</label>
+                            <input type="password" id="senha" class="form-control" th:field="*{senha}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{senha}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-eventif w-100">Cadastrar</button>
+                    </form>
+                    <p class="small text-center mt-3 mb-0">
+                        Já tem conta? <a th:href="@{/login}">Entrar</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
