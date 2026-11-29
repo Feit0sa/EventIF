@@ -1,0 +1,34 @@
+.navbar-eventif { background: var(--verde); }
+.navbar-eventif .navbar-brand { color: var(--bege); }
+
+.btn-nav {
+    background: var(--bege);
+    color: var(--verde-escuro);
+    border: 0;
+    font-weight: 600;
+}
+.btn-nav:hover { background: var(--bege-escuro); color: var(--verde-escuro); }
+
+.btn-perfil {
+    background: transparent;
+    border: 0;
+    color: var(--bege);
+    padding: 0 .25rem;
+}
+.btn-perfil:hover,
+.btn-perfil:focus { color: #fff; }
+
+.dropdown-menu { background: var(--bege); border: 2px solid var(--verde); }
+.dropdown-item { color: var(--texto); }
+.dropdown-item:hover,
+.dropdown-item:focus { background: var(--verde); color: #fff; }
+.dropdown-item.item-logout { color: var(--vermelho); font-weight: 600; }
+.dropdown-item.item-logout:hover { background: var(--vermelho); color: #fff; }
+
+footer.rodape {
+    background: var(--verde);
+    color: var(--bege);
+    padding: .9rem 0;
+    text-align: center;
+    font-size: .9rem;
+}

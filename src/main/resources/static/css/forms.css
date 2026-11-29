@@ -1,0 +1,24 @@
+.form-control,
+.form-select {
+    background: var(--bege-claro);
+    border: 1px solid var(--verde);
+}
+.form-control:focus,
+.form-select:focus {
+    background: #fff;
+    border-color: var(--verde-escuro);
+    box-shadow: 0 0 0 .2rem rgba(47, 158, 65, .25);
+}
+.form-control:disabled,
+.form-control[readonly] { background: var(--bege-escuro); }
+
+.form-label { font-weight: 600; color: var(--verde-escuro); }
+
+.form-control.is-invalid,
+.form-select.is-invalid { border-color: var(--vermelho); }
+.invalid-feedback { color: var(--vermelho); }
+
+.form-check-input:checked {
+    background-color: var(--verde);
+    border-color: var(--verde);
+}

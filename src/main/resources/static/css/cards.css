@@ -1,0 +1,31 @@
+.card-eventif {
+    background: var(--bege);
+    border: 2px solid var(--verde);
+    border-radius: .75rem;
+    box-shadow: 0 2px 6px rgba(47, 158, 65, .18);
+    transition: transform .12s, box-shadow .12s;
+}
+.card-eventif:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(47, 158, 65, .28);
+}
+.card-eventif .card-title a { color: var(--verde-escuro); }
+
+.card-eventif .btn,
+.card-eventif form,
+.card-eventif .acoes a { position: relative; z-index: 2; }
+
+.info-evento li { margin-bottom: .15rem; }
+.info-evento i { color: var(--verde-escuro); margin-right: .25rem; }
+
+.card-secao {
+    background: var(--bege);
+    border: 2px solid var(--verde);
+    border-radius: .75rem;
+}
+.card-secao .card-header {
+    background: var(--verde);
+    color: #fff;
+    font-weight: 600;
+    border-radius: .6rem .6rem 0 0;
+}

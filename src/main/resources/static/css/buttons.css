@@ -1,0 +1,45 @@
+.btn-eventif {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+}
+.btn-eventif:hover,
+.btn-eventif:focus {
+    background: var(--verde-escuro);
+    border-color: var(--verde-escuro);
+    color: #fff;
+}
+
+.btn-outline-eventif {
+    background: transparent;
+    border: 2px solid var(--verde);
+    color: var(--verde-escuro);
+}
+.btn-outline-eventif:hover { background: var(--verde); color: #fff; }
+
+.btn-eventif-danger {
+    background: var(--vermelho);
+    border-color: var(--vermelho);
+    color: #fff;
+}
+.btn-eventif-danger:hover {
+    background: var(--vermelho-escuro);
+    border-color: var(--vermelho-escuro);
+    color: #fff;
+}
+
+.btn-inscrito,
+.btn-inscrito:disabled {
+    background: var(--verde-escuro);
+    border-color: var(--verde-escuro);
+    color: #fff;
+    opacity: 1;
+}
+
+.btn-desabilitado,
+.btn-desabilitado:disabled {
+    background: var(--bege-escuro);
+    border-color: var(--bege-escuro);
+    color: var(--texto);
+    opacity: 1;
+}

@@ -1,0 +1,27 @@
+.alert-sucesso { background: var(--verde); color: #fff; border: 0; }
+.alert-erro { background: var(--vermelho); color: #fff; border: 0; }
+
+.accordion {
+    --bs-accordion-bg: var(--bege);
+    --bs-accordion-border-color: var(--verde);
+    --bs-accordion-active-bg: var(--verde);
+    --bs-accordion-active-color: #fff;
+    --bs-accordion-btn-bg: var(--bege);
+    --bs-accordion-btn-color: var(--texto);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(47, 158, 65, .25);
+}
+.accordion-button:not(.collapsed)::after { filter: brightness(0) invert(1); }
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--texto);
+    --bs-table-border-color: var(--bege-escuro);
+}
+.table thead th { background: var(--verde); color: #fff; border: 0; }
+
+.modal-content { background: var(--bege); border: 2px solid var(--verde); }
+.modal-header { background: var(--verde); color: #fff; border-bottom: 0; }
+
+.page-link { background: var(--bege); color: var(--verde-escuro); border-color: var(--verde); }
+.page-item.active .page-link { background: var(--verde); border-color: var(--verde); color: #fff; }
+.page-item.disabled .page-link { background: var(--bege-escuro); color: var(--texto); }

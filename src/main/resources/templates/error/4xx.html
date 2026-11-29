@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erro')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5 text-center">
+    <h1 class="display-4 text-vermelho" th:text="${status}">403</h1>
+    <p class="lead" th:if="${status == 403}">Acesso negado: você não tem permissão para acessar este recurso.</p>
+    <p class="lead" th:if="${status == 404}">Página ou registro não encontrado.</p>
+    <p class="lead" th:unless="${status == 403 or status == 404}">Não foi possível atender à sua solicitação.</p>
+    <a class="btn btn-eventif" th:href="@{/}">Voltar à página inicial</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

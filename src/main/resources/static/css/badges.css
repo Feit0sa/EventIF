@@ -1,0 +1,6 @@
+.badge-categoria { background: var(--verde); color: #fff; font-weight: 500; }
+
+.badge-status { color: #fff; }
+.status-rascunho { background: var(--bege-escuro); color: var(--texto); border: 1px solid var(--verde); }
+.status-publicado { background: var(--verde); }
+.status-encerrado { background: var(--vermelho); }

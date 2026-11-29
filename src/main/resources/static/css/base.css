@@ -1,0 +1,28 @@
+:root {
+    --bege: #EAE2D3;
+    --bege-claro: #F4EFE4;
+    --bege-escuro: #D9CEB8;
+    --verde: #2F9E41;
+    --verde-escuro: #237A32;
+    --vermelho: #CD191E;
+    --vermelho-escuro: #A31216;
+    --texto: #2B2B2B;
+
+    --bs-body-bg: var(--bege);
+    --bs-body-color: var(--texto);
+    --bs-link-color: var(--verde-escuro);
+    --bs-link-hover-color: var(--verde);
+}
+
+body {
+    background: var(--bege);
+    color: var(--texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+.text-verde { color: var(--verde-escuro); }
+.text-vermelho { color: var(--vermelho); }
