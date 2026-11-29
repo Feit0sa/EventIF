@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Evento')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 text-verde mb-0" th:text="${evento == null} ? 'Novo evento' : 'Editar evento'">Evento</h1>
+        <div th:if="${evento != null}" class="d-flex gap-2 align-items-center">
+            <span class="badge badge-status"
+                  th:classappend="${evento.status.name() == 'RASCUNHO'} ? 'status-rascunho' : (${evento.status.name() == 'PUBLICADO'} ? 'status-publicado' : 'status-encerrado')"
+                  th:text="${evento.status.rotulo}">Rascunho</span>
+            <form th:if="${evento.status.name() == 'RASCUNHO'}"
+                  th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-eventif btn-sm"><i class="bi bi-megaphone"></i> Publicar</button>
+            </form>
+            <form th:if="${evento.status.name() == 'PUBLICADO'}"
+                  th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-eventif-danger btn-sm"><i class="bi bi-flag"></i> Encerrar evento</button>
+            </form>
+            <a class="btn btn-outline-eventif btn-sm" th:href="@{/eventos/{id}(id=${evento.id})}">Ver página do evento</a>
+        </div>
+    </div>
+
+    <div class="card card-secao mb-4">
+        <div class="card-header">Informações gerais</div>
+        <div class="card-body">
+            <form th:action="${evento == null} ? @{/organizador/eventos} : @{/organizador/eventos/{id}(id=${evento.id})}"
+                  th:object="${eventoForm}" method="post" novalidate>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-erro">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="titulo" class="form-label">Nome</label>
+                        <input type="text" id="titulo" class="form-control" th:field="*{titulo}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="categoriaId" class="form-label">Categoria</label>
+                        <select id="categoriaId" class="form-select" th:field="*{categoriaId}" th:errorclass="is-invalid">
+                            <option value="">Selecione...</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{categoriaId}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea id="descricao" rows="4" class="form-control" th:field="*{descricao}" th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{descricao}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="local" class="form-label">Local</label>
+                        <input type="text" id="local" class="form-control" th:field="*{local}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{local}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="dataInicio" class="form-label">Data e horário de início</label>
+                        <input type="datetime-local" id="dataInicio" class="form-control" th:field="*{dataInicio}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{dataInicio}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="dataFim" class="form-label">Data e horário de término</label>
+                        <input type="datetime-local" id="dataFim" class="form-control" th:field="*{dataFim}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{dataFim}"></div>
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-eventif"
+                            th:if="${evento == null or evento.status.name() != 'ENCERRADO'}">Salvar</button>
+                    <a class="btn btn-outline-eventif" th:href="@{/perfil}">Voltar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card card-secao" th:if="${evento != null}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Atividades · <span th:text="${evento.vagasTotais}">0</span> vagas no total</span>
+            <a th:if="${evento.status.name() != 'ENCERRADO'}" class="btn btn-nav btn-sm"
+               th:href="@{/organizador/eventos/{id}/atividades/nova(id=${evento.id})}">
+                <i class="bi bi-plus-circle"></i> Adicionar atividade
+            </a>
+        </div>
+        <div class="card-body">
+            <p th:if="${#lists.isEmpty(evento.atividades)}" class="mb-0">
+                Nenhuma atividade cadastrada. Adicione ao menos uma para poder publicar o evento.
+            </p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(evento.atividades)}">
+                <table class="table align-middle">
+                    <thead>
+                    <tr><th>Título</th><th>Tipo</th><th>Ministrante</th><th>Início</th><th>Fim</th><th>Carga</th><th>Vagas</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${evento.atividades}">
+                        <td th:text="${a.titulo}"></td>
+                        <td th:text="${a.tipo.rotulo}"></td>
+                        <td th:text="${a.ministrante}"></td>
+                        <td th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(a.fim, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${a.cargaHoraria} + ' h'"></td>
+                        <td th:text="${a.inscricoes.size()} + '/' + ${a.vagas}"></td>
+                        <td class="text-end text-nowrap" th:if="${evento.status.name() != 'ENCERRADO'}">
+                            <a class="btn btn-outline-eventif btn-sm"
+                               th:href="@{/organizador/atividades/{id}/editar(id=${a.id})}"><i class="bi bi-pencil"></i></a>
+                            <button type="button" class="btn btn-eventif-danger btn-sm"
+                                    data-bs-toggle="modal" data-bs-target="#modalExcluir"
+                                    th:attr="data-action=@{/organizador/atividades/{id}/excluir(id=${a.id})},data-mensagem=${'Deseja realmente excluir a atividade ' + a.titulo + '? As inscrições nela serão removidas.'}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                        <td th:unless="${evento.status.name() != 'ENCERRADO'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalExcluir}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Atividade')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="card card-secao">
+        <div class="card-header" th:text="${atividadeId == null} ? 'Nova atividade' : 'Editar atividade'">Atividade</div>
+        <div class="card-body">
+            <form th:action="${atividadeId == null} ? @{/organizador/eventos/{id}/atividades(id=${eventoId})} : @{/organizador/atividades/{id}(id=${atividadeId})}"
+                  th:object="${atividadeForm}" method="post" novalidate>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-erro">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="titulo" class="form-label">Título</label>
+                        <input type="text" id="titulo" class="form-control" th:field="*{titulo}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="tipo" class="form-label">Tipo</label>
+                        <select id="tipo" class="form-select" th:field="*{tipo}" th:errorclass="is-invalid">
+                            <option value="">Selecione...</option>
+                            <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.rotulo}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{tipo}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="ministrante" class="form-label">Ministrante</label>
+                        <input type="text" id="ministrante" class="form-control" th:field="*{ministrante}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{ministrante}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="inicio" class="form-label">Data e horário de início</label>
+                        <input type="datetime-local" id="inicio" class="form-control" th:field="*{inicio}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{inicio}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="fim" class="form-label">Data e horário de término</label>
+                        <input type="datetime-local" id="fim" class="form-control" th:field="*{fim}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{fim}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="cargaHoraria" class="form-label">Carga horária (h)</label>
+                        <input type="number" min="1" id="cargaHoraria" class="form-control" th:field="*{cargaHoraria}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{cargaHoraria}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="vagas" class="form-label">Vagas</label>
+                        <input type="number" min="1" id="vagas" class="form-control" th:field="*{vagas}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{vagas}"></div>
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-eventif">Salvar atividade</button>
+                    <a class="btn btn-outline-eventif" th:href="@{/organizador/eventos/{id}/editar(id=${eventoId})}">Voltar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
