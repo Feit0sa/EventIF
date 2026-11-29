@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Perfil')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+
+    <div class="card card-secao mb-4">
+        <div class="card-header"><i class="bi bi-person-circle"></i> Meu perfil</div>
+        <div class="card-body">
+            <form th:action="@{/perfil}" th:object="${perfilForm}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" id="nome" class="form-control" th:field="*{nome}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{nome}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">E-mail</label>
+                        <input type="text" class="form-control" th:value="${usuarioLogado.email}" disabled>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Nível de acesso</label>
+                        <input type="text" class="form-control" th:value="${usuarioLogado.nivel}" disabled>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-eventif mt-3">Salvar alterações</button>
+            </form>
+        </div>
+    </div>
+
+    <section th:if="${usuarioLogado.participante}">
+        <h2 class="h4 text-verde mb-3">Eventos inscritos</h2>
+        <p th:if="${#lists.isEmpty(inscricoes)}">Você ainda não se inscreveu em nenhum evento.</p>
+
+        <div class="card card-eventif position-relative mb-3" th:each="v : ${inscricoes}">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h3 class="h5 mb-1">
+                        <a class="stretched-link text-decoration-none"
+                           th:href="@{/eventos/{id}(id=${v.evento().id})}" th:text="${v.evento().titulo}">Evento</a>
+                    </h3>
+                    <div class="small"><i class="bi bi-calendar3"></i>
+                        <span th:text="${#temporals.format(v.evento().dataInicio, 'dd/MM/yyyy')}"></span></div>
+                    <div class="small"><strong>Status:</strong> <span th:text="${v.statusTexto()}"></span></div>
+                    <ul class="list-inline small mb-0">
+                        <li class="list-inline-item" th:each="a : ${v.atividades()}">
+                            <i th:class="${a.presente()} ? 'bi bi-check-circle-fill text-verde' : 'bi bi-circle'"></i>
+                            <span th:text="${a.titulo()}"></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="acoes" th:switch="${v.acao()}">
+                    <form th:case="'DESISTIR'" th:action="@{/inscricoes/evento/{id}/cancelar(id=${v.evento().id})}" method="post">
+                        <button type="submit" class="btn btn-eventif-danger">
+                            <i class="bi bi-x-circle"></i> Desistir da inscrição
+                        </button>
+                    </form>
+                    <a th:case="'CERTIFICADO'" class="btn btn-eventif" th:href="@{/certificados/{id}(id=${v.evento().id})}">
+                        <i class="bi bi-award"></i> Solicitar certificado
+                    </a>
+                    <button th:case="'AGUARDANDO'" type="button" class="btn btn-desabilitado" disabled>
+                        Certificado após o encerramento
+                    </button>
+                    <button th:case="*" type="button" class="btn btn-desabilitado" disabled>Sem certificado</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section th:if="${usuarioLogado.organizador}">
+        <div class="d-flex justify-content-start mb-3">
+            <a class="btn btn-eventif" th:href="@{/organizador/eventos/novo}">
+                <i class="bi bi-plus-circle"></i> Criar novo evento
+            </a>
+        </div>
+        <h2 class="h4 text-verde mb-3">Meus eventos</h2>
+        <p th:if="${#lists.isEmpty(meusEventos)}">Você ainda não criou nenhum evento.</p>
+
+        <div class="card card-eventif position-relative mb-3" th:each="e : ${meusEventos}">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h3 class="h5 mb-1">
+                        <a class="stretched-link text-decoration-none"
+                           th:href="@{/eventos/{id}(id=${e.id})}" th:text="${e.titulo}">Evento</a>
+                    </h3>
+                    <div class="small"><i class="bi bi-calendar3"></i>
+                        <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span></div>
+                    <div class="small">Status:
+                        <span class="badge badge-status"
+                              th:classappend="${e.status.name() == 'RASCUNHO'} ? 'status-rascunho' : (${e.status.name() == 'PUBLICADO'} ? 'status-publicado' : 'status-encerrado')"
+                              th:text="${e.status.rotulo}">Rascunho</span>
+                    </div>
+                </div>
+                <div class="acoes d-flex gap-2">
+                    <a class="btn btn-outline-eventif" th:href="@{/organizador/eventos/{id}/editar(id=${e.id})}">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <button type="button" class="btn btn-eventif-danger"
+                            data-bs-toggle="modal" data-bs-target="#modalExcluir"
+                            th:attr="data-action=@{/organizador/eventos/{id}/excluir(id=${e.id})},data-mensagem=${'Deseja realmente excluir o evento ' + e.titulo + '? Essa ação não pode ser desfeita.'}">
+                        <i class="bi bi-trash"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <p th:if="${usuarioLogado.admin}">
+        Use o menu <strong>Administração</strong> no topo da página para gerenciar categorias e usuários.
+    </p>
+</main>
+
+<div th:replace="~{fragments/layout :: modalExcluir}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
