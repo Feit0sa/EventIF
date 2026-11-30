@@ -19,7 +19,7 @@
     <link th:href="@{/css/components.css}" rel="stylesheet">
 </head>
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand navbar-eventif navbar-dark">
+<nav th:fragment="navbar(mostrarEntrar)" class="navbar navbar-expand navbar-eventif navbar-dark">
     <div class="container">
         <a class="navbar-brand fw-bold" th:href="@{/}">
             <i class="bi bi-calendar-event"></i> EventIF
@@ -40,6 +40,7 @@
                 </ul>
             </div>
             <a sec:authorize="!isAuthenticated()"
+               th:if="${mostrarEntrar}"
                class="btn btn-nav" th:href="@{/login}">
                 <i class="bi bi-box-arrow-in-right"></i> Entrar
             </a>
