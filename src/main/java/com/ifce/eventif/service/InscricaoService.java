@@ -56,7 +56,7 @@ public class InscricaoService {
         Usuario u = usuario(email);
         Evento ev = eventoService.buscar(eventoId);
         if (ev.getStatus() != StatusEvento.PUBLICADO) {
-            throw new RegraNegocioException("Só é possível se inscrever em eventos publicados.");  // RN03
+            throw new RegraNegocioException("Só é possível se inscrever em eventos publicados.");
         }
         if (ev.getAtividades().isEmpty()) {
             throw new RegraNegocioException("Este evento ainda não possui atividades.");
@@ -68,20 +68,23 @@ public class InscricaoService {
             throw new RegraNegocioException("Você já está inscrito em todas as atividades deste evento.");
         }
         for (Atividade a : pendentes) {
-            Atividade travada = atividadeRepository.findByIdForUpdate(a.getId()).orElseThrow();
-            registrar(u, travada);   // qualquer falha desfaz a transação inteira
+            Atividade travada = atividadeRepository.findByIdForUpdate(a.getId())
+                    .orElseThrow();
+            registrar(u, travada);
         }
     }
 
     private void registrar(Usuario u, Atividade a) {
-        if (a.getEvento().getStatus() != StatusEvento.PUBLICADO) {                       // RN03
+        if (a.getEvento().getStatus() != StatusEvento.PUBLICADO) {
             throw new RegraNegocioException("Só é possível se inscrever em atividades de eventos publicados.");
         }
-        if (inscricaoRepository.existsByUsuarioIdAndAtividadeId(u.getId(), a.getId())) {  // RN04
+        if (inscricaoRepository.existsByUsuarioIdAndAtividadeId(
+                u.getId(), a.getId())) {
             throw new RegraNegocioException("Você já está inscrito na atividade \"" + a.getTitulo() + "\".");
         }
-        if (inscricaoRepository.countByAtividadeId(a.getId()) >= a.getVagas()) {          // RN05
-            throw new RegraNegocioException("Vagas esgotadas na atividade \"" + a.getTitulo() + "\".");
+        if (inscricaoRepository.countByAtividadeId(a.getId()) >= a.getVagas()) {
+            throw new RegraNegocioException(
+                    "Vagas esgotadas na atividade \"" + a.getTitulo() + "\".");
         }
         Inscricao i = new Inscricao();
         i.setUsuario(u);
@@ -94,7 +97,8 @@ public class InscricaoService {
     @Transactional
     public void cancelarAtividade(String email, Long atividadeId) {
         Usuario u = usuario(email);
-        Inscricao i = inscricaoRepository.findByUsuarioIdAndAtividadeId(u.getId(), atividadeId)
+        Inscricao i = inscricaoRepository
+                .findByUsuarioIdAndAtividadeId(u.getId(), atividadeId)
                 .orElseThrow(() -> new RegraNegocioException("Inscrição não encontrada."));
         validarCancelamento(i);
         remover(i);
@@ -114,43 +118,68 @@ public class InscricaoService {
     private void validarCancelamento(Inscricao i) {
         Atividade a = i.getAtividade();
         if (!LocalDateTime.now().isBefore(a.getInicio())) {
-            throw new RegraNegocioException(
-                    "O cancelamento só é permitido antes do início da atividade \"" + a.getTitulo() + "\".");
+            throw new RegraNegocioException("O cancelamento só é permitido antes do início da atividade \"" + a.getTitulo() + "\".");
         }
         if (i.isPresente()) {
-            throw new RegraNegocioException(
-                    "Sua presença na atividade \"" + a.getTitulo() + "\" já foi confirmada.");
+            throw new RegraNegocioException("Sua presença na atividade \"" + a.getTitulo() + "\" já foi confirmada.");
         }
     }
 
     private void remover(Inscricao i) {
-        i.getAtividade().getInscricoes().remove(i);   // orphanRemoval apaga a linha
+        i.getAtividade().getInscricoes().remove(i);
         inscricaoRepository.delete(i);
     }
 
     @Transactional
     public Long registrarPresenca(String emailOrganizador, Long atividadeId, Set<Long> presentesIds) {
-        Atividade a = atividadeService.buscarDoOrganizador(atividadeId, emailOrganizador);
-        for (Inscricao i : a.getInscricoes()) {
-            i.setPresente(presentesIds != null && presentesIds.contains(i.getId()));
+        Atividade a = atividadeService.buscarDoOrganizador(
+                atividadeId, emailOrganizador);
+        Evento evento = a.getEvento();
+        if (evento.getStatus() != StatusEvento.PUBLICADO) {
+            throw new RegraNegocioException("Não é possível confirmar presenças de um evento encerrado ou não publicado.");
         }
-        return a.getEvento().getId();
+        if (!LocalDateTime.now().isBefore(evento.getDataFim())) {
+            throw new RegraNegocioException("O prazo para confirmar presenças deste evento terminou.");
+        }
+        if (presentesIds == null || presentesIds.isEmpty()) {
+            throw new RegraNegocioException("Selecione pelo menos um participante para confirmar a presença.");
+        }
+
+        List<Inscricao> inscricoes = a.getInscricoes();
+        Set<Long> idsValidos = inscricoes.stream()
+                .map(Inscricao::getId)
+                .collect(Collectors.toSet());
+        Set<Long> idsSelecionados = presentesIds.stream()
+                .filter(idsValidos::contains)
+                .collect(Collectors.toSet());
+
+        if (idsSelecionados.isEmpty()) {
+            throw new RegraNegocioException("Nenhum participante válido foi selecionado.");
+        }
+        for (Inscricao inscricao : inscricoes) {
+            inscricao.setPresente(idsSelecionados.contains(inscricao.getId()));
+        }
+        inscricaoRepository.saveAll(inscricoes);
+
+        return evento.getId();
     }
 
     @Transactional(readOnly = true)
     public Set<Long> atividadesInscritas(String email, Long eventoId) {
         Usuario u = usuario(email);
-        return inscricaoRepository.findByUsuarioIdAndAtividadeEventoId(u.getId(), eventoId).stream()
+        return inscricaoRepository
+                .findByUsuarioIdAndAtividadeEventoId(u.getId(), eventoId)
+                .stream()
                 .map(i -> i.getAtividade().getId())
                 .collect(Collectors.toSet());
     }
 
-    /** Eventos em que o usuário já está inscrito em TODAS as atividades (botão "Inscrito"). */
     @Transactional(readOnly = true)
     public Set<Long> eventosTotalmenteInscritos(String email) {
         Usuario u = usuario(email);
         return eventoRepository.findInscritosPor(u.getId()).stream()
-                .filter(e -> inscricaoRepository.countByUsuarioIdAndAtividadeEventoId(u.getId(), e.getId())
+                .filter(e -> inscricaoRepository
+                        .countByUsuarioIdAndAtividadeEventoId(u.getId(), e.getId())
                         >= e.getAtividades().size())
                 .map(Evento::getId)
                 .collect(Collectors.toSet());
@@ -166,7 +195,9 @@ public class InscricaoService {
 
     private MinhaInscricaoViewDTO montarView(Usuario u, Evento e) {
         List<Inscricao> insc = inscricaoRepository.findByUsuarioIdAndAtividadeEventoId(u.getId(), e.getId());
-        long presencas = insc.stream().filter(Inscricao::isPresente).count();
+        long presencas = insc.stream()
+                .filter(Inscricao::isPresente)
+                .count();
         boolean encerrado = e.getStatus() == StatusEvento.ENCERRADO;
 
         String status;
@@ -183,8 +214,10 @@ public class InscricaoService {
         }
 
         List<AtividadeViewDTO> atividades = insc.stream()
-                .sorted(Comparator.comparing((Inscricao i) -> i.getAtividade().getInicio()))
-                .map(i -> new AtividadeViewDTO(i.getAtividade().getTitulo(), i.isPresente()))
+                .sorted(Comparator.comparing(i -> i.getAtividade().getInicio()))
+                .map(i -> new AtividadeViewDTO(
+                        i.getAtividade().getTitulo(),
+                        i.isPresente()))
                 .toList();
         return new MinhaInscricaoViewDTO(e, status, acao, atividades);
     }
