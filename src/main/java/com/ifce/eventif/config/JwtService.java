@@ -68,4 +68,14 @@ public class JwtService {
             return Optional.empty();
         }
     }
+
+    public ResponseCookie limparCookie() {
+        return ResponseCookie.from(COOKIE, "")
+                .httpOnly(true)
+                .secure(cookieSeguro)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ZERO)
+                .build();
+    }
 }

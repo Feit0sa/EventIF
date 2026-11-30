@@ -24,7 +24,7 @@ public class AuthController {
 
     @GetMapping("/login")
     public String login() {
-        return "login";
+        return SecurityUtils.emailAtual() == null ? "login" : "redirect:/";
     }
 
     @GetMapping("/cadastro")

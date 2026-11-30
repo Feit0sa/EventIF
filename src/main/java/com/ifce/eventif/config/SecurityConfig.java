@@ -13,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.http.ResponseCookie;
 
 @Configuration
 @EnableWebSecurity
@@ -21,38 +21,51 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http,
-                                           JwtService jwtService,
-                                           UsuarioDetailsService userDetailsService) throws Exception {
+    public SecurityFilterChain filterChain(
+            HttpSecurity http,
+            JwtService jwtService,
+            UsuarioDetailsService userDetailsService
+    ) throws Exception {
+
         return http
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.csrfTokenRepository(new CookieCsrfTokenRepository()))
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
-                        UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .csrf(csrf -> csrf.disable())
+                .addFilterBefore(
+                        new JwtAuthenticationFilter(jwtService, userDetailsService),
+                        UsernamePasswordAuthenticationFilter.class
+                )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/error", "/error/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/error/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/eventos/**", "/cadastro", "/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/cadastro").permitAll()
-                        .requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        .requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
+                        .anyRequest().authenticated()
+                )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
                         .passwordParameter("senha")
                         .successHandler(emitirTokenNoLogin(jwtService))
-                        .failureUrl("/login?erro"))
+                        .failureUrl("/login?erro")
+                        .permitAll()
+                )
                 .logout(logout -> logout
-                        .deleteCookies(JwtService.COOKIE)
-                        .logoutSuccessUrl("/"))
+                        .logoutUrl("/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.addHeader(HttpHeaders.SET_COOKIE, jwtService.limparCookie().toString());
+                            response.sendRedirect("/");
+                        })
+                )
                 .build();
     }
 
     private AuthenticationSuccessHandler emitirTokenNoLogin(JwtService jwtService) {
         return (request, response, authentication) -> {
-            response.addHeader(HttpHeaders.SET_COOKIE,
-                    jwtService.criarCookie(authentication.getName()).toString());
-            response.sendRedirect(request.getContextPath() + "/");
+            response.addHeader(HttpHeaders.SET_COOKIE, jwtService.criarCookie(authentication.getName()).toString());
+            response.sendRedirect("/");
         };
     }
 
