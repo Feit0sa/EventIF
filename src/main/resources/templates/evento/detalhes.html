@@ -12,7 +12,8 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
                     <h1 class="h3 text-verde mb-2" th:text="${evento.titulo}">Evento</h1>
-                    <span class="badge badge-categoria me-1" th:text="${evento.categoria.nome}">Categoria</span>
+                    <span class="badge badge-categoria me-1"
+                          th:text="${evento.categoria.nome}">Categoria</span>
                     <span class="badge badge-status"
                           th:classappend="${evento.status.name() == 'RASCUNHO'} ? 'status-rascunho' : (${evento.status.name() == 'PUBLICADO'} ? 'status-publicado' : 'status-encerrado')"
                           th:text="${evento.status.rotulo}">Publicado</span>
@@ -21,16 +22,29 @@
                 <div class="d-flex gap-2">
                     <th:block sec:authorize="hasRole('PARTICIPANTE')">
                         <th:block th:if="${evento.status.name() == 'PUBLICADO'}">
-                            <button th:if="${eventoInscrito}" type="button" class="btn btn-inscrito" disabled>Inscrito</button>
-                            <form th:unless="${eventoInscrito}" th:action="@{/inscricoes/evento/{id}(id=${evento.id})}" method="post">
-                                <button type="submit" class="btn btn-eventif">Inscrever-se no evento</button>
+                            <button th:if="${eventoInscrito}"
+                                    type="button"
+                                    class="btn btn-inscrito"
+                                    disabled>
+                                Inscrito
+                            </button>
+                            <form th:unless="${eventoInscrito}"
+                                  th:action="@{/inscricoes/evento/{id}(id=${evento.id})}"
+                                  method="post">
+                                <button type="submit" class="btn btn-eventif">
+                                    Inscrever-se no evento
+                                </button>
                             </form>
                         </th:block>
                     </th:block>
-                    <a sec:authorize="!isAuthenticated()" th:if="${evento.status.name() == 'PUBLICADO'}"
-                       class="btn btn-eventif" th:href="@{/login}">Entrar para se inscrever</a>
-
-                    <a th:if="${dono}" class="btn btn-outline-eventif"
+                    <a sec:authorize="!isAuthenticated()"
+                       th:if="${evento.status.name() == 'PUBLICADO'}"
+                       class="btn btn-eventif"
+                       th:href="@{/login}">
+                        Entrar para se inscrever
+                    </a>
+                    <a th:if="${dono}"
+                       class="btn btn-outline-eventif"
                        th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">
                         <i class="bi bi-pencil"></i> Gerenciar evento
                     </a>
@@ -38,68 +52,127 @@
             </div>
 
             <hr>
-            <p th:text="${evento.descricao}" style="white-space: pre-line;">Descrição</p>
+            <p th:text="${evento.descricao}" style="white-space: pre-line;">
+                Descrição
+            </p>
 
             <div class="row g-3 info-evento">
-                <div class="col-md-6 col-lg-3"><i class="bi bi-person-badge"></i> <strong>Organizador:</strong><br>
-                    <span th:text="${evento.organizador.nome}"></span></div>
-                <div class="col-md-6 col-lg-3"><i class="bi bi-geo-alt"></i> <strong>Local:</strong><br>
-                    <span th:text="${evento.local}"></span></div>
-                <div class="col-md-6 col-lg-3"><i class="bi bi-calendar3"></i> <strong>Data:</strong><br>
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-person-badge"></i>
+                    <strong>Organizador:</strong><br>
+                    <span th:text="${evento.organizador.nome}"></span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-geo-alt"></i>
+                    <strong>Local:</strong><br>
+                    <span th:text="${evento.local}"></span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-calendar3"></i>
+                    <strong>Data:</strong><br>
+
                     <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}"></span>
                     <span th:if="${evento.dataFim.toLocalDate() != evento.dataInicio.toLocalDate()}">
-                        a <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}"></span></span></div>
-                <div class="col-md-6 col-lg-3"><i class="bi bi-clock"></i> <strong>Horário:</strong><br>
-                    <span th:text="${#temporals.format(evento.dataInicio, 'HH:mm')}"></span> às
-                    <span th:text="${#temporals.format(evento.dataFim, 'HH:mm')}"></span></div>
-                <div class="col-md-6 col-lg-3"><i class="bi bi-people"></i> <strong>Vagas totais:</strong><br>
-                    <span th:text="${evento.vagasTotais}"></span></div>
-                <div class="col-md-6 col-lg-3"><i class="bi bi-person-check"></i> <strong>Vagas restantes:</strong><br>
-                    <span th:text="${evento.vagasRestantes}"></span></div>
+                        a
+                        <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}"></span>
+                    </span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-clock"></i>
+                    <strong>Horário:</strong><br>
+                    <span th:text="${#temporals.format(evento.dataInicio, 'HH:mm')}"></span>
+                    às
+                    <span th:text="${#temporals.format(evento.dataFim, 'HH:mm')}"></span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-people"></i>
+                    <strong>Vagas totais:</strong><br>
+                    <span th:text="${evento.vagasTotais}"></span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-person-check"></i>
+                    <strong>Vagas restantes:</strong><br>
+                    <span th:text="${evento.vagasRestantes}"></span>
+                </div>
             </div>
         </div>
     </div>
 
     <h2 class="h4 text-verde mb-3">Atividades</h2>
-    <p th:if="${#lists.isEmpty(evento.atividades)}">Este evento ainda não possui atividades.</p>
+    <p th:if="${#lists.isEmpty(evento.atividades)}">
+        Este evento ainda não possui atividades.
+    </p>
 
     <div class="accordion" id="atividades">
         <div class="accordion-item" th:each="a : ${evento.atividades}">
             <h3 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                <button class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
                         th:data-bs-target="${'#atv' + a.id}">
                     <div class="d-flex flex-wrap justify-content-between w-100 me-3 gap-2">
-                        <span><strong th:text="${a.titulo}">Atividade</strong>
-                            <span class="badge badge-categoria ms-1" th:text="${a.tipo.rotulo}">Palestra</span></span>
+                        <span>
+                            <strong th:text="${a.titulo}">Atividade</strong>
+                            <span class="badge badge-categoria ms-1"
+                                  th:text="${a.tipo.rotulo}">
+                                Palestra
+                            </span>
+                        </span>
                         <span class="small">
-                            <i class="bi bi-clock"></i> <span th:text="${#temporals.format(a.inicio, 'dd/MM HH:mm')}"></span>
-                            · <span th:text="${a.vagasRestantes} + '/' + ${a.vagas} + ' vagas'"></span>
-                            <span th:if="${atividadesInscritas.contains(a.id)}" class="badge bg-light text-success ms-1">Inscrito</span>
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${#temporals.format(a.inicio, 'dd/MM HH:mm')}"></span>
+                            ·
+                            <span th:text="${a.vagasRestantes} + '/' + ${a.vagas} + ' vagas'"></span>
+                            <span th:if="${atividadesInscritas.contains(a.id)}"
+                                  class="badge bg-light text-success ms-1">
+                                Inscrito
+                            </span>
                         </span>
                     </div>
                 </button>
             </h3>
 
-            <div th:id="${'atv' + a.id}" class="accordion-collapse collapse">
+            <div th:id="${'atv' + a.id}"
+                 class="accordion-collapse collapse">
                 <div class="accordion-body">
                     <p class="mb-2 small">
-                        <i class="bi bi-person"></i> <strong>Ministrante:</strong> <span th:text="${a.ministrante}"></span> ·
-                        <i class="bi bi-clock"></i> <span th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></span>
-                        até <span th:text="${#temporals.format(a.fim, 'HH:mm')}"></span> ·
-                        <strong>Carga horária:</strong> <span th:text="${a.cargaHoraria} + ' h'"></span>
+                        <i class="bi bi-person"></i>
+                        <strong>Ministrante:</strong>
+                        <span th:text="${a.ministrante}"></span>
+                        ·
+                        <i class="bi bi-clock"></i>
+                        <span th:text="${#temporals.format(a.inicio, 'dd/MM/yyyy HH:mm')}"></span>
+                        até
+                        <span th:text="${#temporals.format(a.fim, 'HH:mm')}"></span>
+                        ·
+                        <strong>Carga horária:</strong>
+                        <span th:text="${a.cargaHoraria} + ' h'"></span>
                     </p>
 
                     <th:block sec:authorize="hasRole('PARTICIPANTE')">
                         <th:block th:if="${evento.status.name() == 'PUBLICADO'}">
                             <form th:if="${atividadesInscritas.contains(a.id)}"
-                                  th:action="@{/inscricoes/atividade/{id}/cancelar(id=${a.id})}" method="post">
-                                <button type="submit" class="btn btn-eventif-danger btn-sm">Cancelar inscrição</button>
+                                  th:action="@{/inscricoes/atividade/{id}/cancelar(id=${a.id})}"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-eventif-danger btn-sm">
+                                    Cancelar inscrição
+                                </button>
                             </form>
                             <form th:unless="${atividadesInscritas.contains(a.id)}"
-                                  th:action="@{/inscricoes/atividade/{id}(id=${a.id})}" method="post">
-                                <button type="submit" class="btn btn-eventif btn-sm"
+                                  th:action="@{/inscricoes/atividade/{id}(id=${a.id})}"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-eventif btn-sm"
                                         th:disabled="${a.vagasRestantes <= 0}"
-                                        th:text="${a.vagasRestantes <= 0} ? 'Vagas esgotadas' : 'Inscrever-se nesta atividade'">Inscrever-se</button>
+                                        th:text="${a.vagasRestantes <= 0} ? 'Vagas esgotadas' : 'Inscrever-se nesta atividade'">
+                                    Inscrever-se
+                                </button>
                             </form>
                         </th:block>
                     </th:block>
@@ -107,24 +180,63 @@
                     <th:block th:if="${dono}">
                         <hr>
                         <h4 class="h6 text-verde">Inscritos</h4>
-                        <p th:if="${#lists.isEmpty(a.inscricoes)}" class="small mb-0">Nenhum inscrito até o momento.</p>
-                        <form th:unless="${#lists.isEmpty(a.inscricoes)}"
-                              th:action="@{/organizador/atividades/{id}/presenca(id=${a.id})}" method="post">
+                        <p class="small text-muted">
+                            Selecione os participantes que compareceram e clique em
+                            <strong>Confirmar presença</strong>.
+                        </p>
+                        <p th:if="${#lists.isEmpty(a.inscricoes)}"
+                           class="small mb-0">
+                            Nenhum inscrito até o momento.
+                        </p>
+                        <form th:if="${evento.status.name() == 'PUBLICADO' and !#lists.isEmpty(a.inscricoes)}"
+                              th:action="@{/organizador/atividades/{id}/presenca(id=${a.id})}"
+                              method="post">
                             <div class="table-responsive">
                                 <table class="table table-sm align-middle">
-                                    <thead><tr><th style="width:90px">Presente</th><th>Nome</th><th>E-mail</th></tr></thead>
+                                    <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                    </tr>
+                                    </thead>
                                     <tbody>
                                     <tr th:each="i : ${a.inscricoesOrdenadas}">
-                                        <td><input class="form-check-input" type="checkbox" name="presentes"
-                                                   th:value="${i.id}" th:checked="${i.presente}"></td>
-                                        <td th:text="${i.usuario.nome}"></td>
+                                        <td>
+                                            <label class="d-flex align-items-center gap-2 mb-0"
+                                                   th:for="'presente-' + ${i.id}"
+                                                   style="cursor: pointer;">
+                                                <input
+                                                        class="form-check-input m-0"
+                                                        type="checkbox"
+                                                        name="presentes"
+                                                        th:id="'presente-' + ${i.id}"
+                                                        th:value="${i.id}"
+                                                        th:checked="${i.presente}"
+                                                        aria-label="Confirmar presença"
+                                                        style="appearance: auto; display: inline-block; width: 1.15rem; height: 1.15rem; opacity: 1; flex-shrink: 0; cursor: pointer;">
+                                                <span th:text="${i.usuario.nome}"></span>
+                                                <span th:if="${i.presente}"
+                                                      class="badge bg-success">
+                                                    Presente
+                                                </span>
+                                            </label>
+                                        </td>
                                         <td th:text="${i.usuario.email}"></td>
                                     </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <button type="submit" class="btn btn-eventif btn-sm">Salvar presença</button>
+                            <button type="submit"
+                                    class="btn btn-eventif btn-sm">
+                                <i class="bi bi-check-circle"></i>
+                                Confirmar presença
+                            </button>
                         </form>
+                        <div th:if="${evento.status.name() == 'ENCERRADO'}"
+                             class="alert alert-secondary mb-0">
+                            <i class="bi bi-lock"></i>
+                            O evento foi encerrado. Não é mais possível alterar as presenças.
+                        </div>
                     </th:block>
                 </div>
             </div>
