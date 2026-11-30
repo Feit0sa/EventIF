@@ -2,7 +2,11 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Erro')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<nav class="navbar navbar-eventif navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><i class="bi bi-calendar-event"></i> EventIF</a>
+    </div>
+</nav>
 
 <main class="container py-5 text-center">
     <h1 class="display-4 text-vermelho" th:text="${status}">403</h1>

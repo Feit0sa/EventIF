@@ -3,23 +3,34 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Eventos')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
 <div th:replace="~{fragments/layout :: mensagens}"></div>
 
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h1 class="h3 text-verde mb-0">Eventos publicados</h1>
-        <form method="get" th:action="@{/}" class="d-flex gap-2">
-            <select name="categoria" class="form-select" onchange="this.form.submit()" aria-label="Filtrar por categoria">
+        <form method="get"
+              th:action="@{/}"
+              class="d-flex gap-2">
+            <select name="categoria"
+                    class="form-select"
+                    aria-label="Filtrar por categoria">
                 <option value="">Todas as categorias</option>
-                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"
-                        th:selected="${c.id == categoriaId}"></option>
+                <option th:each="c : ${categorias}"
+                        th:value="${c.id}"
+                        th:text="${c.nome}"
+                        th:selected="${c.id == categoriaId}">
+                </option>
             </select>
-            <noscript><button class="btn btn-eventif" type="submit">Filtrar</button></noscript>
+            <button class="btn btn-eventif" type="submit">
+                Filtrar
+            </button>
         </form>
     </div>
 
-    <p th:if="${eventos.empty}" class="text-center py-5">Nenhum evento publicado no momento.</p>
+    <p th:if="${eventos.empty}" class="text-center py-5">
+        Nenhum evento publicado no momento.
+    </p>
 
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
         <div class="col" th:each="e : ${eventos.content}">
@@ -27,30 +38,60 @@
                 <div class="card-body d-flex flex-column">
                     <h2 class="h5 card-title">
                         <a class="stretched-link text-decoration-none"
-                           th:href="@{/eventos/{id}(id=${e.id})}" th:text="${e.titulo}">Evento</a>
+                           th:href="@{/eventos/{id}(id=${e.id})}"
+                           th:text="${e.titulo}">
+                            Evento
+                        </a>
                     </h2>
-                    <span class="badge badge-categoria align-self-start mb-3" th:text="${e.categoria.nome}">Categoria</span>
-
+                    <span class="badge badge-categoria align-self-start mb-3"
+                          th:text="${e.categoria.nome}">
+                        Categoria
+                    </span>
                     <div class="mt-auto d-flex justify-content-between align-items-end gap-2">
                         <ul class="list-unstyled small mb-0 info-evento">
-                            <li><i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span></li>
-                            <li><i class="bi bi-clock"></i> <span th:text="${#temporals.format(e.dataInicio, 'HH:mm')}"></span></li>
-                            <li><i class="bi bi-geo-alt"></i> <span th:text="${e.local}"></span></li>
-                            <li><i class="bi bi-people"></i> <span th:text="${e.vagasRestantes} + ' vagas'"></span></li>
+                            <li>
+                                <i class="bi bi-calendar3"></i>
+                                <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span>
+                            </li>
+                            <li>
+                                <i class="bi bi-clock"></i>
+                                <span th:text="${#temporals.format(e.dataInicio, 'HH:mm')}"></span>
+                            </li>
+                            <li>
+                                <i class="bi bi-geo-alt"></i>
+                                <span th:text="${e.local}"></span>
+                            </li>
+                            <li>
+                                <i class="bi bi-people"></i>
+                                <span th:text="${e.vagasRestantes} + ' vagas'"></span>
+                            </li>
                         </ul>
 
                         <div>
-                            <a sec:authorize="!isAuthenticated()" class="btn btn-eventif btn-sm"
-                               th:href="@{/login}">Inscrever-se</a>
-
+                            <a sec:authorize="!isAuthenticated()"
+                               class="btn btn-eventif btn-sm"
+                               th:href="@{/login}">
+                                Inscrever-se
+                            </a>
                             <th:block sec:authorize="hasRole('PARTICIPANTE')">
-                                <button th:if="${inscritosIds.contains(e.id)}" type="button"
-                                        class="btn btn-inscrito btn-sm" disabled>Inscrito</button>
-                                <button th:if="${!inscritosIds.contains(e.id) and e.vagasRestantes <= 0}" type="button"
-                                        class="btn btn-desabilitado btn-sm" disabled>Esgotado</button>
+                                <button th:if="${inscritosIds.contains(e.id)}"
+                                        type="button"
+                                        class="btn btn-inscrito btn-sm"
+                                        disabled>
+                                    Inscrito
+                                </button>
+                                <button th:if="${!inscritosIds.contains(e.id) and e.vagasRestantes <= 0}"
+                                        type="button"
+                                        class="btn btn-desabilitado btn-sm"
+                                        disabled>
+                                    Esgotado
+                                </button>
                                 <form th:if="${!inscritosIds.contains(e.id) and e.vagasRestantes > 0}"
-                                      th:action="@{/inscricoes/evento/{id}(id=${e.id})}" method="post">
-                                    <button type="submit" class="btn btn-eventif btn-sm">Inscrever-se</button>
+                                      th:action="@{/inscricoes/evento/{id}(id=${e.id})}"
+                                      method="post">
+                                    <button type="submit" class="btn btn-eventif btn-sm">
+                                        Inscrever-se
+                                    </button>
                                 </form>
                             </th:block>
                         </div>
@@ -60,17 +101,32 @@
         </div>
     </div>
 
-    <nav th:if="${eventos.totalPages > 1}" class="mt-4" aria-label="Paginação">
+    <nav th:if="${eventos.totalPages > 1}"
+         class="mt-4"
+         aria-label="Paginação">
         <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${eventos.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/(page=${eventos.number - 1}, categoria=${categoriaId})}">Anterior</a>
+            <li class="page-item"
+                th:classappend="${eventos.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/(page=${eventos.number - 1}, categoria=${categoriaId})}">
+                    Anterior
+                </a>
             </li>
-            <li class="page-item" th:each="p : ${#numbers.sequence(0, eventos.totalPages - 1)}"
+            <li class="page-item"
+                th:each="p : ${#numbers.sequence(0, eventos.totalPages - 1)}"
                 th:classappend="${p == eventos.number} ? 'active'">
-                <a class="page-link" th:href="@{/(page=${p}, categoria=${categoriaId})}" th:text="${p + 1}">1</a>
+                <a class="page-link"
+                   th:href="@{/(page=${p}, categoria=${categoriaId})}"
+                   th:text="${p + 1}">
+                    1
+                </a>
             </li>
-            <li class="page-item" th:classappend="${eventos.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/(page=${eventos.number + 1}, categoria=${categoriaId})}">Próxima</a>
+            <li class="page-item"
+                th:classappend="${eventos.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/(page=${eventos.number + 1}, categoria=${categoriaId})}">
+                    Próxima
+                </a>
             </li>
         </ul>
     </nav>

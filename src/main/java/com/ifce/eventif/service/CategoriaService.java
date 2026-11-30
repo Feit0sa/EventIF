@@ -43,16 +43,20 @@ public class CategoriaService {
     }
 
     @Transactional
-    public void atualizar(Long id, String nome) {
+    public boolean atualizar(Long id, String nome) {
         if (nome == null || nome.isBlank()) {
             throw new RegraNegocioException("Informe o nome da categoria.");
         }
         Categoria c = buscar(id);
         String n = nome.trim();
-        if (!c.getNome().equalsIgnoreCase(n) && categoriaRepository.existsByNomeIgnoreCase(n)) {
+        if (c.getNome().equalsIgnoreCase(n)) {
+            return false;
+        }
+        if (categoriaRepository.existsByNomeIgnoreCase(n)) {
             throw new RegraNegocioException("Já existe uma categoria com este nome.");
         }
         c.setNome(n);
+        return true;
     }
 
     @Transactional

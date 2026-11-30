@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 public class EventoService {
@@ -78,6 +79,9 @@ public class EventoService {
     @Transactional
     public Evento criar(EventoFormDTO form, String email) {
         validarPeriodo(form);
+        if (form.dataInicio().isBefore(LocalDateTime.now())) {
+            throw new RegraNegocioException("A data de início do evento não pode estar no passado.");
+        }
         Evento e = new Evento();
         aplicar(e, form);
         e.setOrganizador(usuario(email));

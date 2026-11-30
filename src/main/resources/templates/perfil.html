@@ -3,7 +3,7 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Perfil')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
 <div th:replace="~{fragments/layout :: mensagens}"></div>
 
 <main class="container py-4">
@@ -115,7 +115,6 @@
     </p>
 </main>
 
-<div th:replace="~{fragments/layout :: modalExcluir}"></div>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
