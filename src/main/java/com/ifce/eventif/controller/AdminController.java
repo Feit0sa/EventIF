@@ -49,8 +49,10 @@ public class AdminController {
 
     @PostMapping("/categorias/{id}")
     public String editarCategoria(@PathVariable Long id, @RequestParam String nome, RedirectAttributes ra) {
-        categoriaService.atualizar(id, nome);
-        ra.addFlashAttribute("sucesso", "Categoria atualizada.");
+        boolean alterada = categoriaService.atualizar(id, nome);
+        ra.addFlashAttribute("sucesso", alterada
+                ? "Categoria atualizada."
+                : "Nenhuma alteração foi realizada: o nome permanece igual.");
         return "redirect:/admin/categorias";
     }
 
