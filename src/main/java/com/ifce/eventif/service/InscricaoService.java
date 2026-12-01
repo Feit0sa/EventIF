@@ -246,9 +246,6 @@ public class InscricaoService {
         if (evento.getStatus() != StatusEvento.PUBLICADO) {
             throw new RegraNegocioException("Não é possível confirmar presenças de um evento encerrado ou não publicado.");
         }
-        if (!LocalDateTime.now().isBefore(evento.getDataFim())) {
-            throw new RegraNegocioException("O prazo para confirmar presenças deste evento terminou.");
-        }
 
         List<Inscricao> inscricoes = a.getInscricoes();
         Set<Long> idsValidos = inscricoes.stream().map(Inscricao::getId).collect(Collectors.toSet());
