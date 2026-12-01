@@ -68,7 +68,6 @@ public class AtividadeService {
         return eventoId;
     }
 
-    /** RN02: fim > início e atividade dentro do período do evento. */
     private void validar(Evento e, AtividadeFormDTO f) {
         if (!f.fim().isAfter(f.inicio())) {
             throw new RegraNegocioException("O término da atividade deve ser posterior ao início.");
