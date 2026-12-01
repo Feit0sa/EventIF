@@ -14,18 +14,16 @@ import java.time.LocalDateTime;
 
 @Component
 public class DataLoader implements ApplicationRunner {
-
     private final PerfilRepository perfilRepository;
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
     private final EventoRepository eventoRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public DataLoader(PerfilRepository perfilRepository,
-                      UsuarioRepository usuarioRepository,
-                      CategoriaRepository categoriaRepository,
-                      EventoRepository eventoRepository,
-                      PasswordEncoder passwordEncoder) {
+    @Value("${eventif.admin.senha:admin123}")
+    private String senhaAdmin;
+
+    public DataLoader(PerfilRepository perfilRepository, UsuarioRepository usuarioRepository, CategoriaRepository categoriaRepository, EventoRepository eventoRepository, PasswordEncoder passwordEncoder) {
         this.perfilRepository = perfilRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
@@ -33,88 +31,84 @@ public class DataLoader implements ApplicationRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Value("${eventif.admin.senha:admin123}")
-    private String senhaAdmin;
-
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        Perfil participante = perfil(Perfil.PARTICIPANTE);
-        Perfil organizadorPerfil = perfil(Perfil.ORGANIZADOR);
-        Perfil admin = perfil(Perfil.ADMIN);
+        Perfil participante = obterPerfil(Perfil.PARTICIPANTE);
+        Perfil organizadorPerfil = obterPerfil(Perfil.ORGANIZADOR);
+        Perfil admin = obterPerfil(Perfil.ADMIN);
 
-        if (usuarioRepository.count() > 0) return;
+        Usuario administrador = obterUsuario("Administrador", "admin@eventif.com", senhaAdmin, admin);
+        Usuario organizador = obterUsuario("Olívia Organizadora", "organizador@eventif.com", "organizador123", organizadorPerfil);
+        obterUsuario("Paulo Participante", "participante@eventif.com", "participante123", participante);
 
-        usuarioRepository.save(usuario("Administrador", "admin@eventif.com", senhaAdmin, admin));
-        Usuario organizador = usuarioRepository.save(
-                usuario("Olívia Organizadora", "organizador@eventif.com", "organizador123", organizadorPerfil));
-        usuarioRepository.save(
-                usuario("Paulo Participante", "participante@eventif.com", "participante123", participante));
-
-        Categoria semana = categoriaRepository.save(new Categoria("Semana Acadêmica"));
-        Categoria congresso = categoriaRepository.save(new Categoria("Congresso"));
+        Categoria semana = obterCategoria("Semana Acadêmica");
+        Categoria congresso = obterCategoria("Congresso");
 
         LocalDateTime base = LocalDate.now().plusDays(14).atTime(8, 0);
-
-        Evento e1 = evento("Semana de Computação 2026",
-                "Palestras e minicursos sobre inteligência artificial, desenvolvimento web e carreira em tecnologia.",
-                "Auditório Central – IFCE Fortaleza", semana, organizador, base, base.plusDays(2).withHour(18));
-        atividade(e1, "Inteligência Artificial na prática", TipoAtividade.PALESTRA, "Dra. Ana Lima",
-                base.withHour(9), base.withHour(11), 2, 40);
-        atividade(e1, "Spring Boot do zero", TipoAtividade.MINICURSO, "Prof. Carlos Souza",
-                base.plusDays(1).withHour(14), base.plusDays(1).withHour(18), 4, 20);
-        eventoRepository.save(e1);
+        criarEventoSeAusente("Semana de Computação 2026", "Palestras e minicursos sobre inteligência artificial, desenvolvimento web e carreira em tecnologia.", "Auditório Central – IFCE Fortaleza", semana, organizador, base, base.plusDays(2).withHour(18), 1);
 
         LocalDateTime base2 = base.plusDays(7);
-        Evento e2 = evento("Congresso de Engenharia de Software",
-                "Dois dias de discussões sobre arquitetura, qualidade e metodologias ágeis.",
-                "Centro de Eventos – IFCE Fortaleza", congresso, organizador, base2, base2.plusDays(1).withHour(18));
-        atividade(e2, "Arquitetura de software moderna", TipoAtividade.PALESTRA, "Dr. Rafael Torres",
-                base2.withHour(9), base2.withHour(12), 3, 60);
-        atividade(e2, "Testes automatizados com JUnit", TipoAtividade.OFICINA, "Profa. Marina Costa",
-                base2.plusDays(1).withHour(9), base2.plusDays(1).withHour(13), 4, 15);
-        eventoRepository.save(e2);
+        criarEventoSeAusente("Congresso de Engenharia de Software", "Dois dias de discussões sobre arquitetura, qualidade e metodologias ágeis.", "Centro de Eventos – IFCE Fortaleza", congresso, organizador, base2, base2.plusDays(1).withHour(18), 2);
     }
 
-    private Perfil perfil(String nome) {
+    private Perfil obterPerfil(String nome) {
         return perfilRepository.findByNome(nome).orElseGet(() -> perfilRepository.save(new Perfil(nome)));
     }
 
-    private Usuario usuario(String nome, String email, String senha, Perfil perfil) {
-        Usuario u = new Usuario();
-        u.setNome(nome);
-        u.setEmail(email);
-        u.setSenha(passwordEncoder.encode(senha));
-        u.setAtivo(true);
-        u.getPerfis().add(perfil);
-        return u;
+    private Usuario obterUsuario(String nome, String email, String senha, Perfil perfil) {
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseGet(() -> {
+            Usuario novo = new Usuario();
+            novo.setNome(nome);
+            novo.setEmail(email);
+            novo.setSenha(passwordEncoder.encode(senha));
+            novo.setAtivo(true);
+            return novo;
+        });
+        usuario.getPerfis().add(perfil);
+        return usuarioRepository.save(usuario);
     }
 
-    private Evento evento(String titulo, String descricao, String local, Categoria cat, Usuario org,
-                          LocalDateTime inicio, LocalDateTime fim) {
-        Evento e = new Evento();
-        e.setTitulo(titulo);
-        e.setDescricao(descricao);
-        e.setLocal(local);
-        e.setCategoria(cat);
-        e.setOrganizador(org);
-        e.setDataInicio(inicio);
-        e.setDataFim(fim);
-        e.setStatus(StatusEvento.PUBLICADO);
-        return e;
+    private Categoria obterCategoria(String nome) {
+        return categoriaRepository.findAll().stream()
+                .filter(c -> c.getNome().equalsIgnoreCase(nome))
+                .findFirst()
+                .orElseGet(() -> categoriaRepository.save(new Categoria(nome)));
     }
 
-    private void atividade(Evento e, String titulo, TipoAtividade tipo, String ministrante,
-                           LocalDateTime inicio, LocalDateTime fim, int carga, int vagas) {
-        Atividade a = new Atividade();
-        a.setEvento(e);
-        a.setTitulo(titulo);
-        a.setTipo(tipo);
-        a.setMinistrante(ministrante);
-        a.setInicio(inicio);
-        a.setFim(fim);
-        a.setCargaHoraria(carga);
-        a.setVagas(vagas);
-        e.getAtividades().add(a);
+    private void criarEventoSeAusente(String titulo, String descricao, String local, Categoria categoria, Usuario organizador, LocalDateTime inicio, LocalDateTime fim, int modelo) {
+        if (eventoRepository.existsByTituloIgnoreCase(titulo)) return;
+
+        Evento evento = new Evento();
+        evento.setTitulo(titulo);
+        evento.setDescricao(descricao);
+        evento.setLocal(local);
+        evento.setCategoria(categoria);
+        evento.setOrganizador(organizador);
+        evento.setDataInicio(inicio);
+        evento.setDataFim(fim);
+        evento.setStatus(StatusEvento.PUBLICADO);
+
+        if (modelo == 1) {
+            adicionarAtividade(evento, "Inteligência Artificial na prática", TipoAtividade.PALESTRA, "Dra. Ana Lima", inicio.withHour(9), inicio.withHour(11), 2, 40);
+            adicionarAtividade(evento, "Spring Boot do zero", TipoAtividade.MINICURSO, "Prof. Carlos Souza", inicio.plusDays(1).withHour(14), inicio.plusDays(1).withHour(18), 4, 20);
+        } else {
+            adicionarAtividade(evento, "Arquitetura de software moderna", TipoAtividade.PALESTRA, "Dr. Rafael Torres", inicio.withHour(9), inicio.withHour(12), 3, 60);
+            adicionarAtividade(evento, "Testes automatizados com JUnit", TipoAtividade.OFICINA, "Profa. Marina Costa", inicio.plusDays(1).withHour(9), inicio.plusDays(1).withHour(13), 4, 15);
+        }
+        eventoRepository.save(evento);
+    }
+
+    private void adicionarAtividade(Evento evento, String titulo, TipoAtividade tipo, String ministrante, LocalDateTime inicio, LocalDateTime fim, int cargaHoraria, int vagas) {
+        Atividade atividade = new Atividade();
+        atividade.setEvento(evento);
+        atividade.setTitulo(titulo);
+        atividade.setTipo(tipo);
+        atividade.setMinistrante(ministrante);
+        atividade.setInicio(inicio);
+        atividade.setFim(fim);
+        atividade.setCargaHoraria(cargaHoraria);
+        atividade.setVagas(vagas);
+        evento.getAtividades().add(atividade);
     }
 }

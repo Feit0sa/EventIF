@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16
-    container_name: "eventif-db"
+    container_name: eventif-db
     environment:
       POSTGRES_DB: eventif
       POSTGRES_USER: eventif
@@ -16,7 +16,7 @@ services:
 
   app:
     build: .
-    container_name: "eventif-back"
+    container_name: eventif-back
     depends_on:
       db:
         condition: service_healthy
@@ -25,9 +25,6 @@ services:
       DB_USER: eventif
       DB_PASSWORD: eventif
       ADMIN_PASSWORD: admin123
-      JWT_SECRET: troque-por-um-segredo-longo-com-no-minimo-32-caracteres
-      JWT_EXPIRACAO_MINUTOS: 120
-      JWT_COOKIE_SECURE: "false"
       TZ: America/Fortaleza
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Fortaleza"
     ports:
