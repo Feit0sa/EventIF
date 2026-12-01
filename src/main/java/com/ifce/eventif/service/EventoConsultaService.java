@@ -6,6 +6,7 @@ import com.ifce.eventif.model.Evento;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Service
@@ -31,8 +32,7 @@ public class EventoConsultaService {
         return new PaginaInicialDTO(
                 eventoService.listarPublicados(categoriaId, pagina),
                 categoriaService.listar(),
-                categoriaId,
-                inscritos);
+                categoriaId, inscritos);
     }
 
     @Transactional(readOnly = true)
@@ -42,8 +42,14 @@ public class EventoConsultaService {
         Set<Long> inscritas = email == null
                 ? Set.of()
                 : inscricaoService.atividadesInscritas(email, eventoId);
+        Set<Long> naListaDeEspera = email == null
+                ? Set.of()
+                : inscricaoService.atividadesNaListaDeEspera(email, eventoId);
         boolean inscritoEmTodas = !inscritas.isEmpty()
                 && inscritas.size() >= evento.getAtividades().size();
-        return new DetalhesEventoDTO(evento, dono, inscritas, inscritoEmTodas);
+        Set<Long> atividadesProcessadas = new HashSet<>(inscritas);
+        atividadesProcessadas.addAll(naListaDeEspera);
+        boolean eventoCompleto = !evento.getAtividades().isEmpty() && atividadesProcessadas.size() >= evento.getAtividades().size();
+        return new DetalhesEventoDTO(evento, dono, inscritas, naListaDeEspera, inscritoEmTodas, eventoCompleto);
     }
 }

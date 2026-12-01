@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus eventos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h3 text-verde mb-0">Meus eventos</h1>
+        <a class="btn btn-eventif" th:href="@{/organizador/eventos/novo}"><i class="bi bi-plus-circle"></i> Criar novo evento</a>
+    </div>
+
+    <p th:if="${#lists.isEmpty(eventos)}" class="text-muted">Você ainda não criou nenhum evento.</p>
+
+    <div class="card card-eventif mb-3" th:each="e : ${eventos}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                    <h2 class="h5 mb-2">
+                        <a class="text-decoration-none" th:href="@{/eventos/{id}(id=${e.id})}" th:text="${e.titulo}">Evento</a>
+                    </h2>
+                    <p class="small mb-1">
+                        <i class="bi bi-calendar3"></i>
+                        <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span>
+                        <span th:if="${e.dataFim != null}">até <span th:text="${#temporals.format(e.dataFim, 'dd/MM/yyyy')}"></span></span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Situação:</strong>
+                        <span class="badge badge-status" th:classappend="${e.status.name() == 'RASCUNHO'} ? 'status-rascunho' : (${e.status.name() == 'PUBLICADO'} ? 'status-publicado' : 'status-encerrado')" th:text="${e.status.rotulo}">Rascunho</span>
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    <a class="btn btn-outline-eventif btn-sm" th:href="@{/organizador/eventos/{id}/editar(id=${e.id})}"><i class="bi bi-pencil"></i> Editar evento</a>
+                    <form th:action="@{/organizador/eventos/{id}/excluir(id=${e.id})}" method="post" class="m-0" onsubmit="return confirm('Deseja realmente excluir este evento? Essa ação não pode ser desfeita.');">
+                        <button type="submit" class="btn btn-eventif-danger btn-sm"><i class="bi bi-trash"></i> Excluir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

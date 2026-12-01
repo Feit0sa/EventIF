@@ -42,13 +42,18 @@ public class OrganizadorController {
         this.categoriaService = categoriaService;
     }
 
+    @GetMapping("/meus-eventos")
+    public String meusEventos(Model model) {
+        model.addAttribute("eventos", eventoService.listarDoOrganizador(SecurityUtils.emailAtual()));
+        return "organizador/meus-eventos";
+    }
+
     @GetMapping("/eventos/novo")
     public String novoEvento(Model model) {
         model.addAttribute("eventoForm", EventoFormDTO.vazio());
         model.addAttribute("categorias", categoriaService.listar());
         return FORM_EVENTO;
     }
-
 
     @PostMapping("/eventos")
     public String criarEvento(@Valid @ModelAttribute("eventoForm") EventoFormDTO form, BindingResult br,
@@ -97,7 +102,7 @@ public class OrganizadorController {
     public String excluirEvento(@PathVariable Long id, RedirectAttributes ra) {
         eventoService.excluir(id, SecurityUtils.emailAtual());
         ra.addFlashAttribute("sucesso", "Evento excluído.");
-        return "redirect:/perfil";
+        return "redirect:/organizador/meus-eventos";
     }
 
     @PostMapping("/eventos/{id}/publicar")
@@ -122,7 +127,6 @@ public class OrganizadorController {
         model.addAttribute("tipos", TipoAtividade.values());
         return FORM_ATIVIDADE;
     }
-
 
     @PostMapping("/eventos/{id}/atividades")
     public String criarAtividade(@PathVariable Long id,
@@ -178,12 +182,20 @@ public class OrganizadorController {
         return "redirect:/organizador/eventos/" + eventoId + "/editar";
     }
 
+    @GetMapping("/atividades/{id}/inscritos")
+    public String listarInscritos(@PathVariable Long id, Model model) {
+        Atividade atividade = atividadeService.buscarDoOrganizador(id, SecurityUtils.emailAtual());
+        model.addAttribute("atividade", atividade);
+        model.addAttribute("inscricoes", atividade.getInscricoesOrdenadas());
+        return "organizador/inscritos";
+    }
+
     @PostMapping("/atividades/{id}/presenca")
     public String presenca(@PathVariable Long id,
                            @RequestParam(name = "presentes", required = false) Set<Long> presentes,
                            RedirectAttributes ra) {
-        Long eventoId = inscricaoService.registrarPresenca(SecurityUtils.emailAtual(), id, presentes);
-        ra.addFlashAttribute("sucesso", "Presença registrada com sucesso.");
-        return "redirect:/eventos/" + eventoId;
+        inscricaoService.registrarPresenca(SecurityUtils.emailAtual(), id, presentes);
+        ra.addFlashAttribute("sucesso", "Presenças atualizadas com sucesso.");
+        return "redirect:/organizador/atividades/" + id + "/inscritos";
     }
 }

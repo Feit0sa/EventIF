@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscritos e presença')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 text-verde mb-1">Inscritos e presença</h1>
+            <p class="text-muted mb-0" th:text="${atividade.titulo}">Atividade</p>
+        </div>
+        <a class="btn btn-outline-eventif" th:href="@{/organizador/eventos/{id}/editar(id=${atividade.evento.id})}">
+            <i class="bi bi-arrow-left"></i> Voltar ao evento
+        </a>
+    </div>
+    <div class="card card-secao">
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(inscricoes)}" class="alert alert-info mb-0">
+                Ainda não há participantes inscritos nesta atividade.
+            </div>
+            <form th:unless="${#lists.isEmpty(inscricoes)}" th:action="@{/organizador/atividades/{id}/presenca(id=${atividade.id})}" method="post">
+                <p class="text-muted">Marque os participantes que compareceram. Ao salvar, as marcações desta atividade serão atualizadas.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr><th>Participante</th><th>E-mail</th><th class="text-center">Presença confirmada</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="inscricao : ${inscricoes}">
+                            <td th:text="${inscricao.usuario.nome}">Nome</td>
+                            <td th:text="${inscricao.usuario.email}">email@example.com</td>
+                            <td class="text-center">
+                                <input class="form-check-input" type="checkbox" name="presentes" th:value="${inscricao.id}" th:checked="${inscricao.presente}" th:aria-label="${'Confirmar presença de ' + inscricao.usuario.nome}">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn btn-eventif">
+                    <i class="bi bi-check2-circle"></i> Salvar presenças
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
