@@ -25,4 +25,6 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
             WHERE i.usuario.id = :uid ORDER BY e.dataInicio DESC
             """)
     List<Evento> findInscritosPor(@Param("uid") Long usuarioId);
+
+    boolean existsByTituloIgnoreCase(String titulo);
 }

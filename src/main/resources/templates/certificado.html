@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Certificado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3 no-print">
+        <a
+                class="btn btn-outline-eventif"
+                th:href="@{/minhas-inscricoes}">
+            Voltar às inscrições
+        </a>
+        <div class="d-flex gap-2">
+            <a
+                    class="btn btn-eventif"
+                    th:href="@{/certificados/{id}(id=${eventoId})}">
+                <i class="bi bi-file-pdf"></i>
+                Baixar PDF
+            </a>
+            <button
+                    type="button"
+                    class="btn btn-eventif"
+                    onclick="window.print()">
+                <i class="bi bi-printer"></i>
+                Imprimir
+            </button>
+        </div>
+    </div>
+    <article class="certificado-papel">
+        <div class="certificado-borda">
+            <p class="text-center text-uppercase fw-bold mb-4">Instituto Federal de Educação, Ciência e Tecnologia do Ceará</p>
+            <h1 class="text-center display-5 fw-bold mb-4">Certificado</h1>
+            <p class="text-center fs-5">Certificamos que</p>
+            <h2 class="text-center display-6 fw-bold my-4" th:text="${certificado.participante()}">Nome do participante</h2>
+            <p class="text-center fs-5">participou do evento acadêmico</p>
+            <h3 class="text-center h2 my-4" th:text="${certificado.evento()}">Nome do evento</h3>
+            <p class="text-center fs-5">realizado no período de
+                <strong th:text="${#temporals.format(certificado.dataInicio(),'dd/MM/yyyy')}"></strong>
+                a
+                <strong th:text="${#temporals.format(certificado.dataFim(),'dd/MM/yyyy')}"></strong>.
+            </p>
+            <hr class="my-4">
+            <h4 class="h5 text-center mb-3">Atividades com presença confirmada</h4>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Atividade</th>
+                    <th>Tipo</th>
+                    <th>Carga horária</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${certificado.atividades()}">
+                    <td th:text="${a.titulo()}"></td>
+                    <td th:text="${a.tipo()}"></td>
+                    <td th:text="${a.cargaHoraria()} + ' h'"></td>
+                </tr>
+                </tbody>
+            </table>
+            <h4 class="text-center my-4">Carga horária total:
+                <strong th:text="${certificado.cargaHorariaTotal()} + ' horas'"></strong>
+            </h4>
+            <div class="row mt-5 text-center">
+                <div class="col-6">
+                    <hr>
+                    <p th:text="${certificado.organizador()}"></p>
+                    <small>Organização do evento</small>
+                </div>
+                <div class="col-6">
+                    <hr>
+                    <p th:text="${certificado.participante()}"></p>
+                    <small>Participante</small>
+                </div>
+            </div>
+        </div>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

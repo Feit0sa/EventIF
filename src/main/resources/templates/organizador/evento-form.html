@@ -105,12 +105,14 @@
                         <td th:text="${#temporals.format(a.fim, 'dd/MM/yyyy HH:mm')}"></td>
                         <td th:text="${a.cargaHoraria} + ' h'"></td>
                         <td th:text="${a.inscricoes.size()} + '/' + ${a.vagas}"></td>
-                        <td class="text-end text-nowrap" th:if="${evento.status.name() != 'ENCERRADO'}">
-                            <a class="btn btn-outline-eventif btn-sm"
-                               th:href="@{/organizador/atividades/{id}/editar(id=${a.id})}"><i class="bi bi-pencil"></i></a>
-                            <button type="button" class="btn btn-eventif-danger btn-sm"
-                                    data-bs-toggle="modal" data-bs-target="#modalExcluir"
-                                    th:attr="data-action=@{/organizador/atividades/{id}/excluir(id=${a.id})},data-mensagem=${'Deseja realmente excluir a atividade ' + a.titulo + '? As inscrições nela serão removidas.'}">
+                        <td class="text-end text-nowrap">
+                            <a th:if="${evento.status.name() == 'PUBLICADO'}" class="btn btn-outline-eventif btn-sm" th:href="@{/organizador/atividades/{id}/inscritos(id=${a.id})}" title="Ver inscritos e registrar presença">
+                                <i class="bi bi-people"></i> Inscritos
+                            </a>
+                            <a th:if="${evento.status.name() != 'ENCERRADO'}" class="btn btn-outline-eventif btn-sm" th:href="@{/organizador/atividades/{id}/editar(id=${a.id})}">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button th:if="${evento.status.name() != 'ENCERRADO'}" type="button" class="btn btn-eventif-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalExcluir" th:attr="data-action=@{/organizador/atividades/{id}/excluir(id=${a.id})},data-mensagem=${'Deseja realmente excluir a atividade ' + a.titulo + '? As inscrições nela serão removidas.'}">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </td>

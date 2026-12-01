@@ -31,15 +31,20 @@ public class InscricaoController {
 
     @PostMapping("/inscricoes/evento/{id}")
     public String inscreverEvento(@PathVariable Long id, HttpServletRequest req, RedirectAttributes ra) {
-        inscricaoService.inscreverEvento(SecurityUtils.emailAtual(), id);
-        ra.addFlashAttribute("sucesso", "Inscrição realizada com sucesso!");
+        int naListaDeEspera = inscricaoService.inscreverEvento(SecurityUtils.emailAtual(), id);
+        ra.addFlashAttribute("sucesso", naListaDeEspera == 0
+                ? "Inscrição realizada com sucesso!"
+                : "Inscrição realizada. Você entrou na lista de espera de " + naListaDeEspera + " atividade(s).");
         return Web.voltar(req, "/");
     }
 
+
     @PostMapping("/inscricoes/atividade/{id}")
     public String inscreverAtividade(@PathVariable Long id, HttpServletRequest req, RedirectAttributes ra) {
-        inscricaoService.inscreverAtividade(SecurityUtils.emailAtual(), id);
-        ra.addFlashAttribute("sucesso", "Inscrição na atividade realizada com sucesso!");
+        boolean naListaDeEspera = inscricaoService.inscreverAtividade(SecurityUtils.emailAtual(), id);
+        ra.addFlashAttribute("sucesso", naListaDeEspera
+                ? "Vagas esgotadas. Você entrou na lista de espera da atividade."
+                : "Inscrição na atividade realizada com sucesso!");
         return Web.voltar(req, "/");
     }
 
@@ -65,5 +70,12 @@ public class InscricaoController {
                         ContentDisposition.attachment().filename("certificado-evento-" + eventoId + ".pdf").build().toString())
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
+    }
+
+    @PostMapping("/inscricoes/atividade/{id}/lista-espera/cancelar")
+    public String sairListaEspera(@PathVariable Long id, HttpServletRequest req, RedirectAttributes ra) {
+        inscricaoService.sairListaEspera(SecurityUtils.emailAtual(), id);
+        ra.addFlashAttribute("sucesso", "Você saiu da lista de espera.");
+        return Web.voltar(req, "/");
     }
 }

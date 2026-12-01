@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 
-/** Gera o certificado em memória, sob demanda. Nada é gravado em disco ou no banco. */
+
 @Service
 public class CertificadoService {
 
@@ -51,7 +51,6 @@ public class CertificadoService {
                 .orElseThrow(() -> new RegraNegocioException("Usuário não encontrado."));
         Evento ev = eventoService.buscar(eventoId);
 
-        // RN07
         if (ev.getStatus() != StatusEvento.ENCERRADO) {
             throw new RegraNegocioException("O certificado só fica disponível após o encerramento do evento.");
         }

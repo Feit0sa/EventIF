@@ -18,13 +18,16 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PerfilRepository perfilRepository;
     private final PasswordEncoder passwordEncoder;
+    private final InscricaoService inscricaoService;
 
     public UsuarioService(UsuarioRepository usuarioRepository,
                           PerfilRepository perfilRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          InscricaoService inscricaoService) {
         this.usuarioRepository = usuarioRepository;
         this.perfilRepository = perfilRepository;
         this.passwordEncoder = passwordEncoder;
+        this.inscricaoService = inscricaoService;
     }
 
     @Transactional
@@ -59,22 +62,39 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void alterarNivel(String adminEmail, Long usuarioId, String nomePerfil) {
+    public boolean alternarOrganizador(String adminEmail, Long usuarioId) {
         Usuario alvo = buscarPorId(usuarioId);
-        if (alvo.getEmail().equals(adminEmail)) {
-            throw new RegraNegocioException("Você não pode alterar o seu próprio nível de acesso.");
+
+        if (alvo.getEmail().equalsIgnoreCase(adminEmail)) {
+            throw new RegraNegocioException("Você não pode alterar o próprio perfil de organizador.");
         }
-        Perfil novo = perfilRepository.findByNome(nomePerfil)
-                .orElseThrow(() -> new RegraNegocioException("Nível de acesso inválido."));
-        alvo.getPerfis().clear();
-        alvo.getPerfis().add(novo);
+
+        Perfil organizador = perfil(Perfil.ORGANIZADOR);
+
+        if (alvo.temPerfil(Perfil.ORGANIZADOR)) {
+            alvo.getPerfis().removeIf(p -> p.getNome().equals(Perfil.ORGANIZADOR));
+
+            if (!alvo.temPerfil(Perfil.ADMIN)) {
+                alvo.getPerfis().add(perfil(Perfil.PARTICIPANTE));
+            }
+            return false;
+        }
+
+        if (alvo.temPerfil(Perfil.PARTICIPANTE)) {
+            inscricaoService.cancelarTodasDoUsuario(alvo.getEmail());
+            alvo.getPerfis().removeIf(p -> p.getNome().equals(Perfil.PARTICIPANTE));
+        }
+
+        alvo.getPerfis().add(organizador);
+        return true;
     }
 
     @Transactional
     public boolean alternarAtivo(String adminEmail, Long usuarioId) {
         Usuario alvo = buscarPorId(usuarioId);
-        if (alvo.getEmail().equals(adminEmail)) {
-            throw new RegraNegocioException("Você não pode desativar a sua própria conta.");
+
+        if (alvo.getEmail().equalsIgnoreCase(adminEmail)) {
+            throw new RegraNegocioException("Você não pode desativar a própria conta.");
         }
         alvo.setAtivo(!alvo.isAtivo());
         return alvo.isAtivo();

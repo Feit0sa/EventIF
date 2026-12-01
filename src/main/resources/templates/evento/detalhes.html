@@ -22,13 +22,13 @@
                 <div class="d-flex gap-2">
                     <th:block sec:authorize="hasRole('PARTICIPANTE')">
                         <th:block th:if="${evento.status.name() == 'PUBLICADO'}">
-                            <button th:if="${eventoInscrito}"
+                            <button th:if="${eventoCompleto}"
                                     type="button"
                                     class="btn btn-inscrito"
                                     disabled>
-                                Inscrito
+                                Inscrição realizada
                             </button>
-                            <form th:unless="${eventoInscrito}"
+                            <form th:unless="${eventoCompleto}"
                                   th:action="@{/inscricoes/evento/{id}(id=${evento.id})}"
                                   method="post">
                                 <button type="submit" class="btn btn-eventif">
@@ -72,7 +72,6 @@
                 <div class="col-md-6 col-lg-3">
                     <i class="bi bi-calendar3"></i>
                     <strong>Data:</strong><br>
-
                     <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}"></span>
                     <span th:if="${evento.dataFim.toLocalDate() != evento.dataInicio.toLocalDate()}">
                         a
@@ -132,6 +131,10 @@
                                   class="badge bg-light text-success ms-1">
                                 Inscrito
                             </span>
+                            <span th:if="${atividadesNaListaDeEspera.contains(a.id)}"
+                                  class="badge bg-warning text-dark ms-1">
+                                Na lista de espera
+                            </span>
                         </span>
                     </div>
                 </button>
@@ -164,13 +167,20 @@
                                     Cancelar inscrição
                                 </button>
                             </form>
-                            <form th:unless="${atividadesInscritas.contains(a.id)}"
+                            <form th:if="${atividadesNaListaDeEspera.contains(a.id)}"
+                                  th:action="@{/inscricoes/atividade/{id}/lista-espera/cancelar(id=${a.id})}"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-outline-eventif btn-sm">
+                                    Sair da lista de espera
+                                </button>
+                            </form>
+                            <form th:if="${!atividadesInscritas.contains(a.id) and !atividadesNaListaDeEspera.contains(a.id)}"
                                   th:action="@{/inscricoes/atividade/{id}(id=${a.id})}"
                                   method="post">
                                 <button type="submit"
                                         class="btn btn-eventif btn-sm"
-                                        th:disabled="${a.vagasRestantes <= 0}"
-                                        th:text="${a.vagasRestantes <= 0} ? 'Vagas esgotadas' : 'Inscrever-se nesta atividade'">
+                                        th:text="${a.vagasRestantes <= 0} ? 'Entrar na lista de espera' : 'Inscrever-se nesta atividade'">
                                     Inscrever-se
                                 </button>
                             </form>

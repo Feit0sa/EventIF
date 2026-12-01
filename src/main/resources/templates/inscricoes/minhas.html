@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minhas inscrições')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+<main class="container py-4">
+    <h1 class="h3 text-verde mb-4">Minhas inscrições</h1>
+    <p th:if="${#lists.isEmpty(inscricoes)}"
+       class="text-muted">
+        Você ainda não possui inscrições.
+    </p>
+    <div
+            class="card card-eventif mb-3"
+            th:each="v : ${inscricoes}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                    <h2 class="h5">
+                        <a
+                                class="text-decoration-none"
+                                th:href="@{/eventos/{id}(id=${v.evento().id})}"
+                                th:text="${v.evento().titulo}">
+                            Evento
+                        </a>
+                    </h2>
+                    <p class="small mb-1">
+                        <i class="bi bi-calendar3"></i>
+                        <span th:text="${#temporals.format(
+                            v.evento().dataInicio,
+                            'dd/MM/yyyy'
+                        )}"></span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Situação:</strong>
+                        <span th:text="${v.statusTexto()}"></span>
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-start">
+                    <form
+                            th:if="${v.acao() == 'DESISTIR'}"
+                            th:action="@{/inscricoes/evento/{id}/cancelar(id=${v.evento().id})}"
+                            method="post">
+                        <button
+                                type="submit"
+                                class="btn btn-eventif-danger btn-sm">
+                            Cancelar inscrição
+                        </button>
+                    </form>
+                    <a
+                            th:if="${v.acao() == 'CERTIFICADO'}"
+                            class="btn btn-eventif btn-sm"
+                            th:href="@{/certificados/{id}/visualizar(id=${v.evento().id})}">
+                        <i class="bi bi-award"></i>
+                        Visualizar certificado
+                    </a>
+                </div>
+            </div>
+            <hr>
+            <h3 class="h6">Atividades inscritas</h3>
+            <ul class="list-group list-group-flush">
+                <li
+                        class="list-group-item d-flex justify-content-between align-items-center px-0"
+                        th:each="a : ${v.atividades()}">
+                    <span th:text="${a.titulo()}"></span>
+                    <span
+                            th:if="${a.presente()}"
+                            class="badge bg-success">
+                        Presença confirmada
+                    </span>
+                    <span
+                            th:unless="${a.presente()}"
+                            class="badge bg-secondary">
+                        Presença não confirmada
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

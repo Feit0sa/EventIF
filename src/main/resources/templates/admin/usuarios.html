@@ -13,7 +13,14 @@
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
-                    <tr><th>Nome</th><th>E-mail</th><th>Nível</th><th>Situação</th><th>Alterar nível</th><th></th></tr>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Perfil principal</th>
+                        <th>Situação</th>
+                        <th>Organizador</th>
+                        <th>Conta</th>
+                    </tr>
                     </thead>
                     <tbody>
                     <tr th:each="u : ${usuarios}">
@@ -21,25 +28,54 @@
                         <td th:text="${u.email}"></td>
                         <td th:text="${u.nivel}"></td>
                         <td>
-                            <span class="badge badge-status" th:classappend="${u.ativo} ? 'status-publicado' : 'status-encerrado'"
-                                  th:text="${u.ativo} ? 'Ativo' : 'Desativado'">Ativo</span>
+                            <span
+                                    class="badge badge-status"
+                                    th:classappend="${u.ativo}
+                                        ? 'status-publicado'
+                                        : 'status-encerrado'"
+                                    th:text="${u.ativo}
+                                        ? 'Ativo'
+                                        : 'Desativado'">
+                                Ativo
+                            </span>
                         </td>
                         <td>
-                            <form th:action="@{/admin/usuarios/{id}/nivel(id=${u.id})}" method="post" class="d-flex gap-2 m-0">
-                                <select name="nivel" class="form-select form-select-sm" th:disabled="${u.id == usuarioLogado.id}">
-                                    <option value="ROLE_PARTICIPANTE" th:selected="${u.participante}">Participante</option>
-                                    <option value="ROLE_ORGANIZADOR" th:selected="${u.organizador}">Organizador</option>
-                                    <option value="ROLE_ADMIN" th:selected="${u.admin}">Administrador</option>
-                                </select>
-                                <button type="submit" class="btn btn-eventif btn-sm" th:disabled="${u.id == usuarioLogado.id}">Aplicar</button>
+                            <form
+                                    th:action="@{/admin/usuarios/{id}/organizador(id=${u.id})}"
+                                    method="post"
+                                    class="m-0">
+
+                                <button
+                                        type="submit"
+                                        class="btn btn-sm"
+                                        th:classappend="${u.organizador}
+                                            ? 'btn-eventif-danger'
+                                            : 'btn-eventif'"
+                                        th:disabled="${u.id == usuarioLogado.id}"
+                                        th:text="${u.organizador}
+                                            ? 'Retirar'
+                                            : 'Conceder'">
+                                    Conceder
+                                </button>
                             </form>
                         </td>
-                        <td class="text-end">
-                            <form th:action="@{/admin/usuarios/{id}/ativo(id=${u.id})}" method="post" class="m-0">
-                                <button type="submit" class="btn btn-sm"
-                                        th:classappend="${u.ativo} ? 'btn-eventif-danger' : 'btn-eventif'"
+                        <td>
+                            <form
+                                    th:action="@{/admin/usuarios/{id}/ativo(id=${u.id})}"
+                                    method="post"
+                                    class="m-0">
+                                <button
+                                        type="submit"
+                                        class="btn btn-sm"
+                                        th:classappend="${u.ativo}
+                                            ? 'btn-eventif-danger'
+                                            : 'btn-eventif'"
                                         th:disabled="${u.id == usuarioLogado.id}"
-                                        th:text="${u.ativo} ? 'Desativar' : 'Reativar'">Desativar</button>
+                                        th:text="${u.ativo}
+                                            ? 'Desativar'
+                                            : 'Reativar'">
+                                    Desativar
+                                </button>
                             </form>
                         </td>
                     </tr>
