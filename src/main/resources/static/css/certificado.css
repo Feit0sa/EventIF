@@ -1,0 +1,118 @@
+.certificado-papel {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #fff;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, .12);
+}
+.certificado-borda {
+    border: 6px double #2f9e41;
+    padding: 48px;
+    min-height: 650px;
+    background: #fff;
+    position: relative;
+}
+.certificado-borda > p:first-child {
+    color: #2f6b3c;
+    letter-spacing: 1.5px;
+    font-size: 14px;
+}
+.certificado-borda h1 {
+    color: #2f9e41;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+}
+.certificado-borda h2 {
+    color: #c7191e;
+    font-size: 2rem;
+}
+.certificado-borda h3 {
+    color: #245b35;
+    font-weight: 700;
+}
+.certificado-borda hr {
+    border: 0;
+    border-top: 2px solid #d5e2d6;
+    opacity: 1;
+}
+.certificado-borda .table {
+    margin-top: 16px;
+    border-color: #d9e3da;
+}
+.certificado-borda .table thead th {
+    background: #edf4ee;
+    color: #245b35;
+    font-weight: 700;
+}
+.certificado-borda .table th,
+.certificado-borda .table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+.certificado-borda h4 strong {
+    color: #2f9e41;
+}
+.certificado-borda .row > div {
+    padding: 0 24px;
+}
+.certificado-borda .row hr {
+    border-top: 1px solid #555;
+}
+@media (max-width: 768px) {
+    .certificado-papel {
+        padding: 10px;
+    }
+    .certificado-borda {
+        padding: 24px 16px;
+        min-height: auto;
+        border-width: 4px;
+    }
+    .certificado-borda h1 {
+        font-size: 2rem;
+        letter-spacing: 2px;
+    }
+    .certificado-borda h2 {
+        font-size: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+    .certificado-borda h3 {
+        font-size: 1.3rem;
+    }
+}
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+    body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .no-print,
+    nav,
+    footer {
+        display: none !important;
+    }
+    .container {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .certificado-papel {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+    .certificado-borda {
+        min-height: 175mm;
+        padding: 20mm;
+        border-width: 5px;
+        break-inside: avoid;
+    }
+    .certificado-borda .table {
+        page-break-inside: avoid;
+    }
+}
