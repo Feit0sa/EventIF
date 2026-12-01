@@ -23,7 +23,9 @@ public class EventoController {
         model.addAttribute("evento", detalhes.evento());
         model.addAttribute("dono", detalhes.dono());
         model.addAttribute("atividadesInscritas", detalhes.atividadesInscritas());
+        model.addAttribute("atividadesNaListaDeEspera", detalhes.atividadesNaListaDeEspera());
         model.addAttribute("eventoInscrito", detalhes.eventoInscrito());
+        model.addAttribute("eventoCompleto", detalhes.eventoCompleto());
         return "evento/detalhes";
     }
 }
