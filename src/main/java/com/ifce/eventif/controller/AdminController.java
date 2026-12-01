@@ -50,9 +50,7 @@ public class AdminController {
     @PostMapping("/categorias/{id}")
     public String editarCategoria(@PathVariable Long id, @RequestParam String nome, RedirectAttributes ra) {
         boolean alterada = categoriaService.atualizar(id, nome);
-        ra.addFlashAttribute("sucesso", alterada
-                ? "Categoria atualizada."
-                : "Nenhuma alteração foi realizada: o nome permanece igual.");
+        ra.addFlashAttribute("sucesso", alterada ? "Categoria atualizada." : "Nenhuma alteração foi realizada: o nome permanece igual.");
         return "redirect:/admin/categorias";
     }
 
@@ -69,10 +67,11 @@ public class AdminController {
         return "admin/usuarios";
     }
 
-    @PostMapping("/usuarios/{id}/nivel")
-    public String alterarNivel(@PathVariable Long id, @RequestParam String nivel, RedirectAttributes ra) {
-        usuarioService.alterarNivel(SecurityUtils.emailAtual(), id, nivel);
-        ra.addFlashAttribute("sucesso", "Nível de acesso atualizado.");
+    @PostMapping("/usuarios/{id}/organizador")
+    public String alternarOrganizador(@PathVariable Long id, RedirectAttributes ra
+    ) {
+        boolean organizador = usuarioService.alternarOrganizador(SecurityUtils.emailAtual(), id);
+        ra.addFlashAttribute("sucesso", organizador ? "Perfil de organizador concedido." : "Perfil de organizador retirado.");
         return "redirect:/admin/usuarios";
     }
 
