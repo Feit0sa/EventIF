@@ -8,7 +8,8 @@
 
 ## Pré-requisitos
 - Docker e Docker Compose.
-- Não há necessidade de instalar Java ou Postgres, o docker já resolve isso
+- Java 21 (docker compose já resolve)
+- PostgreSQL 16 (docker compose já resolve)
 
 ## Como executar
 
