@@ -44,7 +44,6 @@ public class Evento {
     @OrderBy("inicio ASC")
     private List<Atividade> atividades = new ArrayList<>();
 
-    /** Total de vagas = soma das vagas das atividades (não há campo próprio). */
     public int getVagasTotais() {
         return atividades.stream().mapToInt(Atividade::getVagas).sum();
     }
