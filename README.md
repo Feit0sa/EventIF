@@ -4,7 +4,7 @@
 - Davi Feitosa Costa
 
 ## Vídeo
-- Link: A definir.
+- [Link do vídeo](https://youtu.be/y-wXeebYZKY)
 
 ## Pré-requisitos
 - Docker e Docker Compose.
